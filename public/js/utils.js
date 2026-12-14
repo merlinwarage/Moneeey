@@ -5,18 +5,31 @@ const num = (v, d = 0) => { const n = Number(v); return v !== null && v !== "" &
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safe = (fn) => { try { fn(); } catch (err) { console.error(`[${fn.name || "render"}]`, err); } };
 
-const api = async (url, options) => {
-  const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
+const api = async (url, options = {}) => {
+  let res;
+  try { res = await fetch(url, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } }); }
+  catch { throw new Error("A Moneeey szerver nem érhető el. Indítsd újra az alkalmazást."); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || "Hiba");
+  if (!res.ok) throw new Error(data.message || `Hiba történt (${res.status}).`);
   return data;
+};
+// Aszinkron eseménykezelő hibakezeléssel: a hiba üzenetablakban jelenik meg, nem vész el csendben
+const guarded = (fn) => async (...args) => {
+  try { await fn(...args); } catch (err) { console.error(err); alert(err instanceof Error ? err.message : "Ismeretlen hiba történt."); }
+};
+// Renderelésenkénti gyorsítótár: egy renderAll alatt a drága számítások (kuponnaptár, előrejelzés) egyszer futnak
+let memoCache = null;
+const memo = (key, fn) => {
+  if (!memoCache) return fn();
+  if (!memoCache.has(key)) memoCache.set(key, fn());
+  return memoCache.get(key);
 };
 
 const toHuf = (amount, currency) => (currency === "EUR" ? amount * num(state.settings.eurHufRate, 1) : amount);
 const fmtHUF = new Intl.NumberFormat("hu-HU", { style: "currency", currency: "HUF", maximumFractionDigits: 0 });
 const fmtEUR = new Intl.NumberFormat("hu-HU", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
+// HUF-ban tárolt összeg formázása a kiválasztott megjelenítési pénznemben
 const money = (huf) => state.settings.displayCurrency === "EUR" ? fmtEUR.format(huf / num(state.settings.eurHufRate, 1)) : fmtHUF.format(huf);
-const HUF = (v) => money(Math.round(v));
 const pct = (v, d = 1) => `${num(v).toFixed(d)}%`;
 const setToggle = (sel, active) => { const el = qs(sel); if (el) el.classList.toggle("active", active); };
 

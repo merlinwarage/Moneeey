@@ -22,6 +22,7 @@ function fillCashflowForm(item) {
   const f = qs("#cashflow-form");
   f.kind.value = item.kind; f.name.value = item.name; f.amount.value = item.amount; f.startDate.value = item.startDate;
   f.interval.value = item.interval; f.recurring.checked = Boolean(item.recurring); f.note.value = item.note || "";
+  f.endDate.value = item.endDate || ""; f.enabled.checked = Boolean(item.enabled);
   updateCategoryOptions(); f.category.value = item.category || "";
   state.editing.cashflow = item; updateFormHints(); section("cashflow");
 }
@@ -34,6 +35,8 @@ function fillBondForm(item) {
   f.liquid.checked = Boolean(item.liquid);
   if (item.couponFrequency) f.couponFrequency.value = item.couponFrequency;
   f.rateSteps.value = item.rateSteps || "";
+  f.enabled.checked = Boolean(item.enabled);
+  syncBondForm();
   state.editing.bond = item; updateFormHints(); section("bonds");
 }
 function fillAssetForm(item) {
@@ -43,6 +46,20 @@ function fillAssetForm(item) {
   state.editing.asset = item; syncAssetForm(); updateFormHints(); section("assets");
 }
 function resetEdit(type) { state.editing[type] = null; updateFormHints(); }
+// Űrlap alaphelyzetbe (Mégse, mentés és a szerkesztett tétel törlése után)
+function clearForm(type) {
+  const f = qs(`#${type}-form`); if (!f) return;
+  f.reset(); resetEdit(type);
+  if (type === "asset") syncAssetForm();
+  if (type === "bond") syncBondForm();
+}
+// A négy konkrét állampapír-típusnál a kifizetési gyakoriság a típusból adódik: a mező csak megjelenít
+function syncBondForm() {
+  const f = qs("#bond-form"); if (!f) return;
+  const fixed = KIND_FREQUENCY[bondKind({ type: f.type.value })];
+  f.couponFrequency.disabled = Boolean(fixed);
+  if (fixed) f.couponFrequency.value = fixed;
+}
 function fillSettingsForm() {
   const f = qs("#settings-form"); if (!f) return;
   f.displayCurrency.value = state.settings.displayCurrency;
@@ -53,6 +70,7 @@ function fillSettingsForm() {
   f.inflation.value = String(state.settings.inflation);
   f.interestTax.value = String(state.settings.interestTax ?? 0);
   f.bondMarketRate.value = String(state.settings.bondMarketRate || 99);
+  delete f.dataset.dirty;
 }
 function syncAssetForm() {
   const f = qs("#asset-form"); if (!f) return;

@@ -7,15 +7,16 @@ function futureCashflows(horizonEnd) {
     if (!c.enabled) continue;
     const sign = c.kind === "income" ? 1 : -1;
     const g = num(c.kind === "income" ? state.settings.incomeGrowth : state.settings.expenseGrowth) / 100;
-    const start = parseISO(c.startDate);
+    const start = parseISO(c.startDate), end = c.endDate ? parseISO(c.endDate) : null;
     const push = (d) => out.push({ date: d, amount: sign * num(c.amount) * Math.pow(1 + g, Math.max(0, yearsBetween(now, d))) });
     if (!c.recurring) { if (start > now && start <= horizonEnd) push(start); continue; }
     const step = intervalMonths(c.interval);
-    for (let k = 0; k < 2000; k++) { const d = addMonthsClamped(start, k * step); if (d > horizonEnd) break; if (d > now) push(d); }
+    for (let k = 0; k < 2000; k++) { const d = addMonthsClamped(start, k * step); if (d > horizonEnd || (end && d > end)) break; if (d > now) push(d); }
   }
   return out;
 }
-function forecastSeries(stepMonths, count) {
+function forecastSeries(stepMonths, count) { return memo(`fc:${stepMonths}:${count}`, () => computeForecast(stepMonths, count)); }
+function computeForecast(stepMonths, count) {
   const now = today0(), base = currentNetWorth();
   const dates = []; for (let i = 1; i <= count; i++) dates.push(addMonthsClamped(now, i * stepMonths));
   const flows = futureCashflows(dates[dates.length - 1]);

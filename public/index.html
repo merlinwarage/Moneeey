@@ -337,6 +337,10 @@
                                         required
                                 /></label>
                                 <label
+                                    ><span>Záró dátum (opcionális, ismétlődőnél)</span
+                                    ><input type="date" name="endDate"
+                                /></label>
+                                <label
                                     ><span>Intervallum</span
                                     ><select name="interval">
                                         <option value="monthly">Havi</option>
@@ -352,6 +356,11 @@
                                         name="recurring"
                                         checked
                                     /><span>Ismétlődő tétel</span></label
+                                >
+                                <label class="checkbox-row"
+                                    ><input type="checkbox" name="enabled" checked /><span
+                                        >Aktív (beleszámít a kimutatásokba)</span
+                                    ></label
                                 >
                                 <label class="full"
                                     ><span>Megjegyzés</span
@@ -454,7 +463,7 @@
                                         required
                                 /></label>
                                 <label
-                                    ><span>Kupongyakoriság</span
+                                    ><span>Kupongyakoriság (egyéb típusnál)</span
                                     ><select name="couponFrequency">
                                         <option value="quarterly">
                                             Negyedéves
@@ -474,7 +483,12 @@
 									<input
                                         type="checkbox"
                                         name="reinvestInterest"
-                                    /><span>Kamat újrabefektetése</span></label								
+                                    /><span>Kamat újrabefektetése</span></label
+                                >
+                                <label class="checkbox-row"
+                                    ><input type="checkbox" name="enabled" checked /><span
+                                        >Aktív (beleszámít a kimutatásokba)</span
+                                    ></label
                                 >
                                 <label
                                     ><span>Újrabefektetési kamat (%)</span
@@ -736,7 +750,7 @@
             </main>
         </div>
 
-        <script src="js//chart.js"></script>
+        <script src="js/chart.js"></script>
         <script src="js/fit.js"></script>
         <script src="js/state.js"></script>
 		<script src="js/utils.js"></script>
@@ -758,7 +772,10 @@
 		<script src="js/events.js"></script>
 		<script src="js/main.js"></script>
 		<script>
-			fetch("/api/ping");
+			// Szívverés: amíg legalább egy ablak nyitva van, a szerver fut; az utolsó bezárása után leáll
+			const ping = () => fetch("/api/ping", { cache: "no-store" }).catch(() => {});
+			ping();
+			setInterval(ping, 5000);
 			addEventListener("pagehide", () => navigator.sendBeacon("/api/quit"));
 		</script>
     </body>

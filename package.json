@@ -5,16 +5,16 @@
     "scripts": {
         "start": "bun server/server.ts",
         "dev": "bun --watch server/server.ts",
-        "build": "bun build --compile --minify --windows-hide-console server/server.ts --outfile dist/moneeey.exe"
+        "build": "bun build --compile --minify --windows-hide-console server/server.ts --outfile dist/moneeey.exe",
+        "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "express": "^4.21.2"
     },
     "devDependencies": {
-        "@types/express": "^5.0.1",
+        "@types/express": "^4.17.21",
         "@types/node": "^22.15.21",
         "bun-types": "^1.4.4",
-        "tsx": "^4.19.2",
         "typescript": "^5.8.3"
     }
 }

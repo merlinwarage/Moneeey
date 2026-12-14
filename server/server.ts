@@ -1,6 +1,7 @@
 import express from "express";
+import type { NextFunction, Request, Response } from "express";
 import path from "path";
-import { publicDir } from "./config";
+import { publicDir, ALLOWED_HOSTS } from "./config";
 import { createTables, migrate } from "./db/schema";
 import { seed } from "./db/seed";
 import { registerLifecycleRoutes } from "./routes/lifecycle";
@@ -15,6 +16,17 @@ migrate();
 seed();
 
 const app = express();
+
+// Csak a saját, helyi ablakból: egy másik weboldal (a gépen futó böngészőből) ne tudjon írni vagy leállítani,
+// és DNS-rebindinggel se lehessen kiolvasni az adatokat.
+app.use((req, res, next) => {
+  if (!ALLOWED_HOSTS.includes(req.headers.host ?? "")) return res.status(403).json({ message: "Tiltott hozzáférés." });
+  const origin = req.headers.origin;
+  if (req.method !== "GET" && req.method !== "HEAD" && origin && !ALLOWED_HOSTS.some((h) => origin === `http://${h}`)) {
+    return res.status(403).json({ message: "Tiltott hozzáférés." });
+  }
+  next();
+});
 app.use(express.json());
 app.use(express.static(publicDir));
 
@@ -25,5 +37,12 @@ registerBondRoutes(app);
 registerAssetRoutes(app);
 
 app.get("*", (_req, res) => res.sendFile(path.join(publicDir, "index.html")));
+
+// Hibák JSON-ként, magyar üzenettel (stack trace nélkül) – a kliens ezt jeleníti meg
+app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
+  const status = err.status && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({ message: err.name === "ValidationError" ? err.message : status === 500 ? "Szerverhiba: a művelet nem sikerült." : "Hibás kérés." });
+});
 
 startServer(app);

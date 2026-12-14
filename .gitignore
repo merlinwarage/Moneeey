@@ -7,3 +7,4 @@ runner.log
 node_modules/
 backup/
 IDEA.md
+data/

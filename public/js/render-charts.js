@@ -55,23 +55,27 @@ const centerTotal = {
     },
 };
 
+// Meglévő chart frissítése helyben (nincs villogás / újraanimálás); csak típusváltáskor épül újra
+function mk(key, id, cfg) {
+    const canvas = document.getElementById(id),
+        prev = state.charts[key];
+    if (prev && canvas && prev.canvas === canvas && prev.config.type === cfg.type) {
+        prev.data = cfg.data;
+        prev.options = cfg.options;
+        prev.update("none");
+        return;
+    }
+    prev?.destroy();
+    state.charts[key] = canvas ? new Chart(canvas, cfg) : null;
+}
+
 function renderCharts() {
-    Object.keys(state.charts).forEach((k) => {
-        if (state.charts[k]) {
-            state.charts[k].destroy();
-            state.charts[k] = null;
-        }
-    });
-    const mk = (id, cfg) => {
-        const c = document.getElementById(id);
-        return c ? new Chart(c, cfg) : null;
-    };
     const step = (fn) => safe(fn);
 
     step(function wealthChart() {
         const w = forecastSeries(1, 12),
             now = currentNetWorth();
-        state.charts.wealth = mk("wealth-chart", {
+        mk("wealth", "wealth-chart", {
             type: "bar",
             data: {
                 labels: ["Jelenleg", ...w.labels],
@@ -117,7 +121,7 @@ function renderCharts() {
                 accruedInterest() + reinvestedBalanceNow(),
         };
         const keys = Object.keys(alloc).filter((k) => alloc[k] > 0);
-        state.charts.allocation = mk("allocation-chart", {
+        mk("allocation", "allocation-chart", {
             type: "doughnut",
             data: {
                 labels: keys,
@@ -158,7 +162,7 @@ function renderCharts() {
     });
     step(function quarterlyChart() {
         const q = forecastSeries(3, 8);
-        state.charts.quarterly = mk("quarterly-chart", {
+        mk("quarterly", "quarterly-chart", {
             type: "line",
             data: {
                 labels: q.labels,
@@ -199,7 +203,7 @@ function renderCharts() {
     });
     step(function yearlyChart() {
         const y = forecastSeries(12, 6);
-        state.charts.yearly = mk("yearly-chart", {
+        mk("yearly", "yearly-chart", {
             type: "line",
             data: {
                 labels: y.labels,
@@ -238,22 +242,24 @@ function renderCharts() {
             },
         });
     });
-    const donut = (id, data, colors) => {
+    const donut = (key, id, data, colors) => {
         const parts = Object.entries(data).filter(([, v]) => v > 0),
             total = parts.reduce((s, [, v]) => s + v, 0);
         const canvas = document.getElementById(id);
-        if (!canvas) return null;
+        if (!canvas) return;
         if (!total) {
+            state.charts[key]?.destroy();
+            state.charts[key] = null;
             const ctx = canvas.getContext("2d");
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = MUTED;
             ctx.font = "14px sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("Nincs adat", canvas.width / 2, canvas.height / 2);
-            return null;
+            return;
         }
         const legendPos = window.innerWidth < 760 ? "bottom" : "right";
-        return mk(id, {
+        mk(key, id, {
             type: "doughnut",
             plugins: [centerTotal],
             data: {
@@ -276,7 +282,7 @@ function renderCharts() {
                 cutout: "62%",
                 layout: { padding: 8 },
                 plugins: {
-                    centerTotal: { text: HUF(total) },
+                    centerTotal: { text: money(total) },
                     legend: {
                         position: legendPos,
                         labels: {
@@ -290,7 +296,7 @@ function renderCharts() {
                     tooltip: {
                         callbacks: {
                             label: (c) =>
-                                `${c.label}: ${HUF(c.parsed)} (${((c.parsed / total) * 100).toFixed(1)}%)`,
+                                `${c.label}: ${money(c.parsed)} (${((c.parsed / total) * 100).toFixed(1)}%)`,
                         },
                     },
                 },
@@ -298,7 +304,7 @@ function renderCharts() {
         });
     };
     step(function spendingChart() {
-        state.charts.spending = donut("spending-chart", spendingBreakdown(), [
+        donut("spending", "spending-chart", spendingBreakdown(), [
             "#ff9898",
             "#ffb357",
             "#ffd27a",
@@ -310,14 +316,15 @@ function renderCharts() {
         ]);
     });
     step(function incomeChart() {
-        state.charts.incomeBreakdown = donut(
+        donut(
+            "incomeBreakdown",
             "income-breakdown-chart",
             incomeBreakdown(),
             ["#8fcb6f", "#7fd4cc", "#ffd27a", "#7487ea", "#be8cff", "#79b8ff"],
         );
     });
     step(function incomeExpenseChart() {
-        state.charts.incomeExpense = mk("income-expense-chart", {
+        mk("incomeExpense", "income-expense-chart", {
             type: "bar",
             data: {
                 labels: ["Bevétel összesen", "Kiadás összesen"],
@@ -349,7 +356,7 @@ function renderCharts() {
                     tooltip: {
                         callbacks: {
                             label: (c) =>
-                                `${c.dataset.label}: ${HUF(c.parsed.y)}`,
+                                `${c.dataset.label}: ${money(c.parsed.y)}`,
                         },
                     },
                 },
@@ -359,7 +366,7 @@ function renderCharts() {
     });
     step(function savingsChart() {
         const sr = savingsRate();
-        state.charts.savingsRate = mk("savings-rate-chart", {
+        mk("savingsRate", "savings-rate-chart", {
             type: "bar",
             data: {
                 labels: ["Megtakarítási ráta"],

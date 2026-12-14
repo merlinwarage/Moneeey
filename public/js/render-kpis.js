@@ -12,12 +12,12 @@ function renderKpis() {
   set("#fx-side", `1 EUR = ${num(state.settings.eurHufRate).toFixed(2)} HUF`);
   set("#view-side", state.view === "basic" ? "Alap" : "Teljes");
   set("#savings-rate", `${savingsRate().toFixed(1)}%`);
-  set("#monthly-net-display", HUF(monthlyNet()));
+  set("#monthly-net-display", money(monthlyNet()));
   const liquid = liquidTotal(), exp = monthlyExpense(), target = exp * 6;
   set("#emergency-fund", target > 0 ? `${((liquid / target) * 100).toFixed(0)}%` : "N/A");
-  set("#monthly-income-display", HUF(monthlyIncome()));
-  set("#monthly-expense-display", HUF(exp));
-  set("#liquid-assets-display", HUF(liquid));
-  set("#emergency-target", HUF(target));
+  set("#monthly-income-display", money(monthlyIncome()));
+  set("#monthly-expense-display", money(exp));
+  set("#liquid-assets-display", money(liquid));
+  set("#emergency-target", money(target));
   set("#months-covered", exp > 0 ? (liquid / exp).toFixed(1) : "–");
 }

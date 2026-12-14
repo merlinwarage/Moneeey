@@ -9,5 +9,5 @@ async function load() {
   const data = await api("/api/bootstrap");
   state.settings = { ...state.settings, ...data.settings };
   state.cashflows = data.cashflows; state.bonds = data.bonds; state.assets = data.assets;
-  renderAll(); safe(fillSettingsForm); safe(syncAssetForm);
+  renderAll(); safe(syncAssetForm); safe(syncBondForm);
 }

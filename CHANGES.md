@@ -53,3 +53,17 @@ full v10 javítások:
 - A listaelemek markupja ténylegesen megkapta a data-edit-kind és data-id attribútumokat.
 - A sorra kattintás most valóban aktiválja a szerkesztést.
 - A törlés visszaállt ikon gombra a listákban.
+
+full v11 javítások:
+
+- Fejlesztői futtatáskor az adatbázis a projekt data\ mappájába kerül (korábban a bun.exe mappájába).
+- Az állampapír tőkéje csak a vásárlás és a lejárat között számít a vagyonba, a likvid összegbe és a piaci értékbe.
+- PMÁP: éves kamatfizetés (korábban lejáratkori). A konkrét típusoknál a kupongyakoriság a típusból adódik, a mező csak megjelenít.
+- Hibakezelés: a sikertelen mentés, törlés és betöltés üzenetet ad; a szerver magyar hibaüzenettel ellenőrzi a bemenetet.
+- Törlés előtt megerősítés.
+- Más weboldal nem írhat és nem állíthatja le a szervert; csak a helyi címről fogad kérést.
+- Ha a port foglalt és a Moneeey már fut, új ablak nyílik hozzá; különben hibaüzenet.
+- Szívverés: több nyitott ablak esetén az egyik bezárása nem állítja le a szervert.
+- Cashflow tételhez záró dátum, cashflow és állampapír ki-/bekapcsolható.
+- A chartok helyben frissülnek; a drága számítások renderelésenként egyszer futnak.
+- Build: robocopy /MIR, a Bun csak hiányzása esetén települ.

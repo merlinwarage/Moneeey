@@ -3,7 +3,10 @@
    - Fix MÁP / Bónusz MÁP: negyedéves; kifizetési napok a lejárati naphoz igazodnak
    - Az első (törtidős) kamat napra arányos (nap/365), a többi: éves kamat / periódusszám
    - MÁP Plusz: évente egyszer, automatikusan tőkésítve (kamatos kamat, a papíron belül)
-   - PMÁP / lejáratkor fizető: nincs időközi kifizetés, kamat lejáratkor (egyszerű kamat)
+   - PMÁP: évente egyszer fizet kamatot
+   - Lejáratkor fizető ("other" típus, Lejáratkor gyakoriság): nincs időközi kifizetés, kamat lejáratkor (egyszerű kamat)
+   - A négy konkrét típusnál a gyakoriság a típusból adódik; a Kupongyakoriság mező csak egyéb típusnál számít
+   - A tőke csak a vásárlás és a lejárat között számít a vagyonba (előtte a pénz még a számlán van, utána visszafizetve)
    - ÚJRABEFEKTETÉS: csak a MAI NAP UTÁNI kuponokra számol (a múltbeli kuponokból már vettél papírt,
      amit külön tételként felvettél). A MÁP Plusz kivétel: ott a tőkésítés a papíron belül történik.
    - Sávos kamat: "Kamatsávok" mező; Kamatadó: Beállítások */
@@ -40,23 +43,20 @@ function bondKind(b) {
   if (t.includes("prémium") || t.includes("premium") || t.includes("pmáp") || t.includes("pmap")) return "pmap";
   return "other";
 }
+const FREQ_MONTHS = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12, at_maturity: 0, atmaturity: 0 };
+const KIND_FREQUENCY = { fix: "quarterly", bonus: "quarterly", mapplus: "annual", pmap: "annual" };
+const bondFrequencyKey = (b) => KIND_FREQUENCY[bondKind(b)] || b.couponFrequency;
 function bondFrequencyMonths(b) {
-  switch (bondKind(b)) {
-    case "fix": case "bonus": return 3;
-    case "mapplus": return 12;
-    case "pmap": return 0;
-    default: {
-      const m = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12, at_maturity: 0, atmaturity: 0 }[b.couponFrequency];
-      return m === undefined ? 12 : m;
-    }
-  }
+  const m = FREQ_MONTHS[bondFrequencyKey(b)];
+  return m === undefined ? 12 : m;
 }
 function effectiveReinvest(b) {
   if (bondKind(b) === "mapplus") return { on: true, rate: rateAt(b, today0()) };
   const on = num(b.reinvestInterest) === 1 && num(b.reinvestRate) > 0;
   return { on, rate: on ? num(b.reinvestRate) : 0 };
 }
-function couponSchedule(b) {
+function couponSchedule(b) { return memo(`cs:${b.id}`, () => computeCouponSchedule(b)); }
+function computeCouponSchedule(b) {
   const f = bondFrequencyMonths(b); if (!f) return [];
   const P = num(b.principal), n = 12 / f, tf = taxFactor();
   const purchase = parseISO(b.purchaseDate), mat = parseISO(b.maturityDate);
@@ -73,7 +73,8 @@ function couponSchedule(b) {
   });
 }
 // felhalmozott (ki nem fizetett) kamat, újrabefektetett egyenleg (csak jövőbeli kuponokból), kifizetett készpénz-kupon
-function bondParts(b, d) {
+function bondParts(b, d) { return memo(`bp:${b.id}:${d.getTime()}`, () => computeBondParts(b, d)); }
+function computeBondParts(b, d) {
   const z = { accrued: 0, reinv: 0, paidCash: 0 };
   if (!b.enabled) return z;
   const purchase = parseISO(b.purchaseDate), mat = parseISO(b.maturityDate);
@@ -105,9 +106,12 @@ function bondParts(b, d) {
   return { accrued, reinv: bal + reinvAccr, paidCash: cash };
 }
 const isActiveBond = (b, d) => b.enabled && parseISO(b.purchaseDate) <= d && d < parseISO(b.maturityDate);
-const totalBondPrincipal = () => state.bonds.reduce((s, b) => s + (b.enabled ? num(b.principal) : 0), 0);
-function accruedInterest() { const t = today0(); return state.bonds.reduce((s, b) => s + bondParts(b, t).accrued, 0); }
-function reinvestedBalanceNow() { const t = today0(); return state.bonds.reduce((s, b) => s + bondParts(b, t).reinv, 0); }
+const bondStatus = (b, d = today0()) => (!b.enabled ? "disabled" : d < parseISO(b.purchaseDate) ? "future" : d >= parseISO(b.maturityDate) ? "matured" : "active");
+// Csak a ténylegesen tartott (megvett, még nem lejárt) papírok számítanak a mai vagyonba
+const heldBonds = (d = today0()) => state.bonds.filter((b) => isActiveBond(b, d));
+const totalBondPrincipal = () => heldBonds().reduce((s, b) => s + num(b.principal), 0);
+function accruedInterest() { const t = today0(); return heldBonds(t).reduce((s, b) => s + bondParts(b, t).accrued, 0); }
+function reinvestedBalanceNow() { const t = today0(); return heldBonds(t).reduce((s, b) => s + bondParts(b, t).reinv, 0); }
 function bondYieldParts(b) {
   const t = today0(); if (!isActiveBond(b, t)) return { base: 0, reinv: 0 };
   const rv = effectiveReinvest(b);
@@ -117,7 +121,8 @@ const annualBondBaseYield = () => state.bonds.reduce((s, b) => s + bondYieldPart
 const annualBondReinvestYield = () => state.bonds.reduce((s, b) => s + bondYieldParts(b).reinv, 0);
 const annualBondYield = () => annualBondBaseYield() + annualBondReinvestYield();
 
-function bondEvents() {
+function bondEvents() { return memo("bondEvents", computeBondEvents); }
+function computeBondEvents() {
   const today = today0(), horizon = addMonthsClamped(today, 96);
   const out = [];
   for (const b of state.bonds) {
@@ -141,7 +146,7 @@ function bondEvents() {
 }
 function nextCouponInfo() {
   const e = bondEvents().find((x) => x.couponPart > 0);
-  return e ? `${toISODate(e.date)} · ${HUF(e.couponPart)}` : "Nincs";
+  return e ? `${toISODate(e.date)} · ${money(e.couponPart)}` : "Nincs";
 }
 function thisYearCoupons() {
   const y = new Date().getFullYear(); let s = 0;

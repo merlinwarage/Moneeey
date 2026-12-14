@@ -31,7 +31,9 @@ Az alkalmazás egyetlen helyi futtatható fájlként is csomagolható. Az adatok
 - Támogatott típusok: Prémium Magyar Állampapír (PMP), Bónusz Magyar Állampapír, Fix Magyar Állampapír és MÁP Plusz.
 - Adatok: sorozatcímke, névérték, éves kamat, vásárlás dátuma, lejárat.
 - Kamatsávok évenként, például `5.5, 6, 6.5`.
-- Kupongyakoriság: havonta, negyedévente, félévente, évente vagy lejáratkor.
+- Kifizetési gyakoriság a típusból: Fix és Bónusz MÁP negyedéves, PMÁP éves kamatfizetés, MÁP Plusz éves tőkésítés. Egyéb típusnál választható: havonta, negyedévente, félévente, évente vagy lejáratkor.
+- A papír tőkéje csak a vásárlás és a lejárat között számít a vagyonba; a lejárt és a még meg nem vásárolt papírok a listában jelölve, halványítva látszanak.
+- Egy papír vagy cashflow tétel törlés nélkül kikapcsolható („Aktív” jelölő); ismétlődő tételnek záró dátum adható.
 - Kamat újrabefektetése: azonnal hozzáférhető likvid, vagy újrabefektetési kamattal.
 - Kifizetési naptár a következő kuponokkal és lejáratokkal.
 - Portfólió-összefoglaló: névérték, aktuális kamatláb, következő kupon és kifizetési dátum, éves hozam.
@@ -70,23 +72,18 @@ vagy forrásból
 Előfeltétel: Windows és [Bun](https://bun.sh).
 
 ```bat
-winget install Oven-sh.Bun
-bun install
-bun run server/server.ts
+run-dev.bat
 ```
 
-A `package.json` tartalmaz saját indító és dev scriptet, azt használd. A szerver portját és címét a `server/config.ts` határozza meg.
+A `run-dev.bat` szükség esetén telepíti a Bunt, majd `bun install` után figyelő módban indítja a szervert. Fejlesztéskor az adatbázis a projekt `data\finance.db` fájljába kerül. Típusellenőrzés: `bun run typecheck`. A szerver portját és címét a `server/config.ts` határozza meg.
 
 ## Build (Windows)
 
 ```bat
-winget install Oven-sh.Bun
-bun install
-mkdir dist\data
-copy finance.db dist\data\finance.db
-xcopy /E /I public dist\public
-bun build --compile --minify --windows-hide-console server/server.ts --outfile dist/moneeey.exe
+build.bat
 ```
+
+A `build.bat` a `public` mappát a `dist\public`-ba tükrözi, és elkészíti a `dist\moneeey.exe`-t. Meglévő adatbázist a `dist\data\finance.db` helyre másolj; ha nincs, az első induláskor mintaadatokkal jön létre.
 
 Eredmény:
 
@@ -107,7 +104,8 @@ moneeey.exe
 
 - A `--windows-hide-console` miatt nem nyílik konzolablak.
 - A `dist` mappát egységként másold vagy terjeszd. Az exe nem működik a `data` és `public` mappák nélkül.
-- A build a gyökérben lévő `finance.db`-t másolja. Nyilvános megosztás előtt cseréld anonim vagy üres adatbázisra.
+- Nyilvános megosztás előtt ne tegyél saját `finance.db`-t a `dist\data` mappába.
+- Ha a Moneeey már fut, az újabb indítás csak új ablakot nyit hozzá. Az utolsó ablak bezárása után a szerver néhány másodpercen belül leáll.
 
 ## Számítások
 
@@ -135,7 +133,8 @@ Példa: 1 365 136 Ft névértékű, 5,5%-os, negyedéves kuponú papír kuponja 
 
 ## Adatkezelés
 
-- Az adatok helyben, a `finance.db` fájlban vannak.
+- Az adatok helyben, a `data\finance.db` fájlban vannak (exe esetén az exe melletti `data` mappában).
+- A szerver csak a helyi gépről (127.0.0.1) érhető el, és más weboldalak kéréseit elutasítja.
 - Mentés előtt állítsd le az alkalmazást.
 - Frissítés előtt készíts másolatot.
 

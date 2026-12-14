@@ -1,5 +1,6 @@
 import { db } from "./connection";
 
+// Új adatbázis: minden oszlop már itt létrejön. A régi adatbázisokat a migrate() egészíti ki.
 export function createTables() {
   db.exec(`
   CREATE TABLE IF NOT EXISTS settings (
@@ -11,6 +12,7 @@ export function createTables() {
   expenseGrowth REAL NOT NULL DEFAULT 2,
   assetGrowth REAL NOT NULL DEFAULT 6,
   inflation REAL NOT NULL DEFAULT 3.5,
+  interestTax REAL NOT NULL DEFAULT 0,
   bondMarketRate REAL NOT NULL DEFAULT 99
   );
   CREATE TABLE IF NOT EXISTS cashflows (
@@ -22,6 +24,8 @@ export function createTables() {
   interval TEXT NOT NULL,
   startDate TEXT NOT NULL,
   note TEXT DEFAULT '',
+  category TEXT DEFAULT '',
+  endDate TEXT NOT NULL DEFAULT '',
   enabled INTEGER NOT NULL DEFAULT 1
   );
   CREATE TABLE IF NOT EXISTS bonds (
@@ -34,6 +38,10 @@ export function createTables() {
   maturityDate TEXT NOT NULL,
   reinvestInterest INTEGER NOT NULL DEFAULT 0,
   reinvestRate REAL NOT NULL DEFAULT 0,
+  couponFrequency TEXT NOT NULL DEFAULT 'quarterly',
+  notes TEXT DEFAULT '',
+  liquid INTEGER NOT NULL DEFAULT 0,
+  rateSteps TEXT NOT NULL DEFAULT '',
   enabled INTEGER NOT NULL DEFAULT 1
   );
   CREATE TABLE IF NOT EXISTS assets (
@@ -42,7 +50,9 @@ export function createTables() {
   category TEXT NOT NULL,
   amount REAL NOT NULL,
   currency TEXT NOT NULL,
-  note TEXT DEFAULT ''
+  note TEXT DEFAULT '',
+  quantity REAL,
+  price REAL
   );
   `);
 }
@@ -55,6 +65,7 @@ function ensureColumn(table: string, column: string, sql: string) {
 export function migrate() {
   ensureColumn("cashflows", "note", "ALTER TABLE cashflows ADD COLUMN note TEXT DEFAULT '';");
   ensureColumn("cashflows", "category", "ALTER TABLE cashflows ADD COLUMN category TEXT DEFAULT '';");
+  ensureColumn("cashflows", "endDate", "ALTER TABLE cashflows ADD COLUMN endDate TEXT NOT NULL DEFAULT '';");
   ensureColumn("bonds", "reinvestInterest", "ALTER TABLE bonds ADD COLUMN reinvestInterest INTEGER NOT NULL DEFAULT 0;");
   ensureColumn("bonds", "reinvestRate", "ALTER TABLE bonds ADD COLUMN reinvestRate REAL NOT NULL DEFAULT 0;");
   ensureColumn("bonds", "couponFrequency", "ALTER TABLE bonds ADD COLUMN couponFrequency TEXT NOT NULL DEFAULT 'quarterly';");
@@ -68,5 +79,7 @@ export function migrate() {
   ensureColumn("settings", "assetGrowth", "ALTER TABLE settings ADD COLUMN assetGrowth REAL NOT NULL DEFAULT 6;");
   ensureColumn("settings", "inflation", "ALTER TABLE settings ADD COLUMN inflation REAL NOT NULL DEFAULT 3.5;");
   ensureColumn("settings", "interestTax", "ALTER TABLE settings ADD COLUMN interestTax REAL NOT NULL DEFAULT 0;");
-  ensureColumn("settings", "bondMarketRate", "ALTER TABLE settings ADD COLUMN bondMarketRate REAL NOT NULL DEFAULT 0;");
+  ensureColumn("settings", "bondMarketRate", "ALTER TABLE settings ADD COLUMN bondMarketRate REAL NOT NULL DEFAULT 99;");
+  // Régebbi migráció 0-val hozta létre; a kliens ezt amúgy is 99%-nak vette
+  db.exec("UPDATE settings SET bondMarketRate = 99 WHERE bondMarketRate <= 0 OR bondMarketRate > 200;");
 }

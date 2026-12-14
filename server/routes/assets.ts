@@ -1,9 +1,12 @@
 import type { Express } from "express";
 import { db } from "../db/connection";
-import { numOr, numOrNull } from "../utils/coerce";
+import { numOrNull } from "../utils/coerce";
+import { ASSET_CATEGORIES, CURRENCIES, nonNegative, oneOf, optionalText, requiredText } from "../utils/validate";
 
 const assetArgs = (x: any) => [
-  x.name, x.category, numOr(x.amount, 0), x.currency === "EUR" ? "EUR" : "HUF", x.note || "", numOrNull(x.quantity), numOrNull(x.price),
+  requiredText(x.name, "Add meg a megnevezést."), oneOf(x.category, ASSET_CATEGORIES, "Érvénytelen kategória."),
+  nonNegative(x.amount, "Az összeg legyen nemnegatív szám."), oneOf(x.currency ?? "HUF", CURRENCIES, "Érvénytelen pénznem."),
+  optionalText(x.note), numOrNull(x.quantity), numOrNull(x.price),
 ];
 
 export function registerAssetRoutes(app: Express) {
@@ -12,7 +15,8 @@ export function registerAssetRoutes(app: Express) {
     res.json(db.prepare("SELECT * FROM assets WHERE id=?").get(Number(r.lastInsertRowid)));
   });
   app.put("/api/assets/:id", (req, res) => {
-    db.prepare("UPDATE assets SET name=?, category=?, amount=?, currency=?, note=?, quantity=?, price=? WHERE id=?").run(...(assetArgs(req.body) as any[]), req.params.id);
+    const r = db.prepare("UPDATE assets SET name=?, category=?, amount=?, currency=?, note=?, quantity=?, price=? WHERE id=?").run(...(assetArgs(req.body) as any[]), req.params.id);
+    if (!r.changes) return res.status(404).json({ message: "Az eszköz nem található." });
     res.json(db.prepare("SELECT * FROM assets WHERE id=?").get(req.params.id));
   });
   app.delete("/api/assets/:id", (req, res) => {

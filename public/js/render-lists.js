@@ -1,20 +1,21 @@
 /* Moneeey – List rendering */
 /* ================= Listák ================= */
-const categoryLabel = (c) => ({ cash: "Készpénz", bank: "Bankszámla", etf: "ETF", stock: "Részvény", other: "Egyéb eszköz", liability: "Tartozás" }[c] || c);
+const categoryLabel = (c) => ({ cash: "Készpénz", bank: "Bankszámla", etf: "ETF", stock: "Részvény", other: "Egyéb eszköz", liability: "Tartozás" }[c] || esc(c));
 function listHtml(items, map, empty = "Nincs adat.") { return items.length ? items.map(map).join("") : `<div class="muted empty">${empty}</div>`; }
 function renderLists() {
   const cashflowHtml = listHtml(state.cashflows, (x) => `
-    <div class="list-item is-editable" data-edit-kind="cashflow" data-id="${x.id}">
-      <div><strong>${esc(x.name)}</strong><div class="muted">${x.category ? translateCategory(x.category) : "Nincs kategória"} · ${x.recurring ? "Ismétlődő · " + intervalLabel(x.interval) : "Egyszeri"} · ${esc(x.startDate)}</div></div>
+    <div class="list-item is-editable${x.enabled ? "" : " is-disabled"}" data-edit-kind="cashflow" data-id="${x.id}">
+      <div><strong>${esc(x.name)}</strong><div class="muted">${x.category ? translateCategory(x.category) : "Nincs kategória"} · ${x.recurring ? "Ismétlődő · " + intervalLabel(x.interval) : "Egyszeri"} · ${esc(x.startDate)}${x.recurring && x.endDate ? " → " + esc(x.endDate) : ""}${x.enabled ? "" : " · Kikapcsolva"}</div></div>
       <div><span class="badge">${x.kind === "income" ? "Bevétel" : "Kiadás"}</span></div>
       <div class="amount-stack"><div class="amount-pill ${x.kind === "income" ? "income" : "expense"}">${money(num(x.amount))}</div>
       <button class="icon-button" aria-label="Törlés" title="Törlés" data-kind="cashflow" data-id="${x.id}">${trashIcon}</button></div>
     </div>`, "Még nincs cashflow tétel.");
   const bondHtml = listHtml(state.bonds, (x) => {
     const rv = effectiveReinvest(x), st = rateSteps(x);
-    const note = (bondKind(x) === "mapplus" ? "Automatikus tőkésítés" : rv.on ? `Újrabefektetés ${rv.rate.toFixed(2)}%` : "Nincs újrabefektetés") + (st.length ? ` · sávok: ${st.join(" / ")}%` : "");
+    const status = { disabled: " · Kikapcsolva", future: " · Még nem vásárolt", matured: " · Lejárt" }[bondStatus(x)] || "";
+    const note = (bondKind(x) === "mapplus" ? "Automatikus tőkésítés" : rv.on ? `Újrabefektetés ${rv.rate.toFixed(2)}%` : "Nincs újrabefektetés") + (st.length ? ` · sávok: ${st.join(" / ")}%` : "") + status;
     return `
-    <div class="list-item is-editable" data-edit-kind="bond" data-id="${x.id}">
+    <div class="list-item is-editable${bondStatus(x) === "active" ? "" : " is-disabled"}" data-edit-kind="bond" data-id="${x.id}">
       <div><strong>${esc(x.type)} ${esc(x.series)}</strong><div class="muted">${esc(x.purchaseDate)} → ${esc(x.maturityDate)}</div><div class="breakdown-note">${note}</div></div>
       <div><span class="badge">${rateAt(x, today0()).toFixed(2)}%</span></div>
       <div class="amount-stack"><div class="amount-pill income">${money(num(x.principal))}</div>
