@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db/connection";
 import { numOr } from "../utils/coerce";
+import { listSnapshots } from "./snapshots";
 
 export function registerSettingsRoutes(app: Express) {
   app.get("/api/bootstrap", (_req, res) => {
@@ -10,6 +11,7 @@ export function registerSettingsRoutes(app: Express) {
       cashflows: db.prepare("SELECT * FROM cashflows ORDER BY id DESC").all(),
       bonds: db.prepare("SELECT * FROM bonds ORDER BY id DESC").all(),
       assets: db.prepare("SELECT * FROM assets ORDER BY id DESC").all(),
+      snapshots: listSnapshots(),
     });
   });
 

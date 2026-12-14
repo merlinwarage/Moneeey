@@ -9,6 +9,7 @@ import { registerSettingsRoutes } from "./routes/settings";
 import { registerCashflowRoutes } from "./routes/cashflows";
 import { registerBondRoutes } from "./routes/bonds";
 import { registerAssetRoutes } from "./routes/assets";
+import { registerSnapshotRoutes } from "./routes/snapshots";
 import { startServer } from "./launcher";
 
 createTables();
@@ -40,6 +41,7 @@ registerSettingsRoutes(app);
 registerCashflowRoutes(app);
 registerBondRoutes(app);
 registerAssetRoutes(app);
+registerSnapshotRoutes(app);
 
 app.get("*", (_req, res) => res.sendFile(path.join(publicDir, "index.html"), { etag: false, lastModified: false, cacheControl: false }));
 

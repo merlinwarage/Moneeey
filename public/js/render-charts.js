@@ -109,6 +109,10 @@ function renderCharts() {
             },
         });
     });
+    step(function historyChart() {
+        const cfg = historyChartConfig();
+        if (cfg) mk("history", "history-chart", cfg);
+    });
     step(function allocationChart() {
         const alloc = {
             Készpénz: sumCat("cash"),

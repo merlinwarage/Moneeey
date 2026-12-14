@@ -54,6 +54,20 @@ export function createTables() {
   quantity REAL,
   price REAL
   );
+  -- Havi vagyon-pillanatkép (HUF): a hónap utolsó ismert állapota + az akkori 12 havi előrejelzés
+  CREATE TABLE IF NOT EXISTS snapshots (
+  month TEXT PRIMARY KEY,
+  takenAt TEXT NOT NULL,
+  netWorth REAL NOT NULL,
+  cash REAL NOT NULL DEFAULT 0,
+  bank REAL NOT NULL DEFAULT 0,
+  bonds REAL NOT NULL DEFAULT 0,
+  etf REAL NOT NULL DEFAULT 0,
+  stock REAL NOT NULL DEFAULT 0,
+  other REAL NOT NULL DEFAULT 0,
+  liabilities REAL NOT NULL DEFAULT 0,
+  forecast TEXT NOT NULL DEFAULT '[]'
+  );
   `);
 }
 

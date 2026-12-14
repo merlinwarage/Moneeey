@@ -15,6 +15,8 @@ Az alkalmazás egyetlen helyi futtatható fájlként is csomagolható. Az adatok
 - **Kamatok és események**: felhalmozott kamat, következő kupon és dátuma, idei kuponhozam.
 - **Megtakarítási ráta**: havi bevétel és kiadás alapján, beállítható célértékkel (alapértelmezés: 20%).
 - **Vésztartalék**: likvid eszközök, célösszeg (6 havi kiadás) és fedezett hónapok száma.
+- **Vagyon alakulása**: havonta automatikusan rögzített tényleges tiszta vagyon (a hónap utolsó állapota), összevetve egy korábbi hónap 12 havi előrejelzésével; változás tételenként az előző hónaphoz és az év elejéhez képest.
+- **Passzív jövedelem**: az elméleti havi hozam hány százalékát fedezi a havi kiadásoknak, ebből mennyi a kifizetett kupon, és a tiszta vagyon hány hónapig fedezné a kiadásokat.
 - **Vagyonkimutatás**: szimulált havi állapotok, nominális és inflációval korrigált értékkel.
 - **Eszközallokáció**: bankszámla, állampapír tőke, állampapír kamat (felhalmozott és újrabefektetett).
 - **Negyedéves előrejelzés** (8 negyedév) és **éves előrejelzés** (6 év).

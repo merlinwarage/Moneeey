@@ -8,7 +8,7 @@ function renderAll() {
     setToggle("#view-full", state.view === "full");
     // A beállítás-űrlapot csak akkor frissítjük, ha a felhasználó épp nem szerkeszti
     safe(function syncSettings() { const sf = qs("#settings-form"); if (sf && !sf.dataset.dirty) fillSettingsForm(); });
-    [updateCategoryOptions, updateFormHints, renderKpis, renderLists, renderCharts, renderFullDetail,
+    [updateCategoryOptions, updateFormHints, renderKpis, renderPassiveIncome, renderHistory, renderLists, renderCharts, renderFullDetail,
       renderBalanceSheet, renderIncomeStatement, renderBondPortfolio, renderExpenseBreakdown, renderIncomeBreakdown].forEach(safe);
   } finally {
     memoCache = null;

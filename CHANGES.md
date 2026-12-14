@@ -67,3 +67,8 @@ full v11 javítások:
 - Cashflow tételhez záró dátum, cashflow és állampapír ki-/bekapcsolható.
 - A chartok helyben frissülnek; a drága számítások renderelésenként egyszer futnak.
 - Build: robocopy /MIR, a Bun csak hiányzása esetén települ.
+
+full v12 bővítések:
+
+- Vagyon alakulása: havi pillanatkép a tényleges tiszta vagyonról és összetevőiről (új snapshots tábla), grafikon a korábbi előrejelzéssel összevetve, változás az előző hónaphoz és az év elejéhez.
+- Passzív jövedelem kártya: kiadások fedezettsége, kifizetett kupon, a tiszta vagyon fedezeti ideje.

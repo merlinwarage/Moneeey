@@ -8,6 +8,7 @@ async function saveSettings(patch) {
 async function load() {
   const data = await api("/api/bootstrap");
   state.settings = { ...state.settings, ...data.settings };
-  state.cashflows = data.cashflows; state.bonds = data.bonds; state.assets = data.assets;
+  state.cashflows = data.cashflows; state.bonds = data.bonds; state.assets = data.assets; state.snapshots = data.snapshots || [];
+  await recordSnapshot();
   renderAll(); safe(syncAssetForm); safe(syncBondForm);
 }

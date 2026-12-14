@@ -185,6 +185,52 @@
                         </article>
                     </div>
 
+                    <!-- Vagyon alakulása + passzív jövedelem -->
+                    <div class="hero-grid">
+                        <article class="card">
+                            <div class="section-head">
+                                <h2>Vagyon alakulása</h2>
+                                <span>Havonta rögzített tényleges állapot</span>
+                            </div>
+                            <div class="chart-shell history-shell">
+                                <canvas id="history-chart"></canvas>
+                            </div>
+                            <div id="history-body"></div>
+                        </article>
+                        <article class="card metric-card">
+                            <div class="section-head">
+                                <h2>Passzív jövedelem</h2>
+                                <span>A havi kiadások fedezettsége</span>
+                            </div>
+                            <div class="big-number" id="passive-coverage">–</div>
+                            <div class="breakdown-bar">
+                                <div class="breakdown-bar-fill positive-fill" id="passive-coverage-bar" style="width: 0%"></div>
+                            </div>
+                            <div class="detail-list passive-list">
+                                <div class="detail-row">
+                                    <span>Elméleti passzív jövedelem / hó</span
+                                    ><strong id="passive-monthly">0 Ft</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Ebből kifizetett kupon / hó</span
+                                    ><strong id="passive-cash">0 Ft</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Havi kiadás</span
+                                    ><strong id="passive-expense">0 Ft</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>A tiszta vagyon ennyi ideig fedezi a kiadásokat</span
+                                    ><strong id="passive-runway">–</strong>
+                                </div>
+                            </div>
+                            <div class="muted passive-note">
+                                Passzív jövedelem: állampapír-hozam (adó után, újrabefektetéssel) és a részvények/ETF-ek
+                                várt növekedése a Beállítások szerint. A fedezeti idő hozam és infláció nélkül számol.
+                            </div>
+                        </article>
+                    </div>
+
                     <article class="card" id="full-detail-card" style="display:none; margin-bottom:16px">
                     <div class="section-head">
                         <h2>Részletes nézet</h2>
@@ -771,6 +817,7 @@
 		<script src="js/render-charts.js"></script>
 		<script src="js/render-statements.js"></script>
 		<script src="js/render-full.js"></script>
+		<script src="js/history.js"></script>
 		<script src="js/render-all.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/events.js"></script>
