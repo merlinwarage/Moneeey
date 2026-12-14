@@ -202,6 +202,9 @@ select {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
 }
+.triple-kpi.kpi-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .triple-kpi span,
 .muted,
 .section-head span,
@@ -639,6 +642,7 @@ select:disabled {
         justify-content: flex-start;
     }
     .triple-kpi,
+    .triple-kpi.kpi-2col,
     .form-grid,
     .lookup-form {
         grid-template-columns: 1fr;

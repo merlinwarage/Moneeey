@@ -22,4 +22,4 @@ function liquidTotal() {
   const lb = heldBonds().filter((b) => num(b.liquid) === 1).reduce((s, b) => s + num(b.principal), 0);
   return la + lb;
 }
-function theoreticalYield() { const annual = annualBondYield() + annualAssetYield(); return { annual, monthly: annual / 12, daily: annual / daysInYear }; }
+function theoreticalYield() { const annual = annualBondYield() + annualAssetYield(); return { annual, monthly: annual / 12, weekly: (annual / daysInYear) * 7, daily: annual / daysInYear }; }

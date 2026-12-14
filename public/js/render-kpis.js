@@ -4,7 +4,7 @@ function renderKpis() {
   const set = (sel, v) => { const el = qs(sel); if (el) el.textContent = v; };
   const y = theoreticalYield();
   set("#net-worth", money(currentNetWorth()));
-  set("#daily-yield", money(y.daily)); set("#monthly-yield", money(y.monthly)); set("#yearly-yield", money(y.annual));
+  set("#daily-yield", money(y.daily)); set("#weekly-yield", money(y.weekly)); set("#monthly-yield", money(y.monthly)); set("#yearly-yield", money(y.annual));
   set("#accrued-interest", money(accruedInterest()));
   set("#next-coupon", nextCouponInfo());
   set("#year-coupon", money(thisYearCoupons()));
