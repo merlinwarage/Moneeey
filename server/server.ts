@@ -28,7 +28,12 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json());
-app.use(express.static(publicDir));
+// Helyi alkalmazás: a böngésző ne tároljon semmit, így új build után mindig a friss fájlok töltődnek be
+app.use((_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+app.use(express.static(publicDir, { etag: false, lastModified: false, cacheControl: false }));
 
 registerLifecycleRoutes(app);
 registerSettingsRoutes(app);
@@ -36,7 +41,7 @@ registerCashflowRoutes(app);
 registerBondRoutes(app);
 registerAssetRoutes(app);
 
-app.get("*", (_req, res) => res.sendFile(path.join(publicDir, "index.html")));
+app.get("*", (_req, res) => res.sendFile(path.join(publicDir, "index.html"), { etag: false, lastModified: false, cacheControl: false }));
 
 // Hibák JSON-ként, magyar üzenettel (stack trace nélkül) – a kliens ezt jeleníti meg
 app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
