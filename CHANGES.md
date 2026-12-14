@@ -72,3 +72,4 @@ full v12 bővítések:
 
 - Vagyon alakulása: havi pillanatkép a tényleges tiszta vagyonról és összetevőiről (új snapshots tábla), grafikon a korábbi előrejelzéssel összevetve, változás az előző hónaphoz és az év elejéhez.
 - Passzív jövedelem kártya: kiadások fedezettsége, kifizetett kupon, a tiszta vagyon fedezeti ideje.
+- Edge-profil: a data\edge-profile helyett eldobható profil a TEMP-ben (indításkor és kilépéskor törlődik), gyorsítótár, bővítmények és komponens-frissítés nélkül (~90 MB helyett néhány MB futás közben).

@@ -137,6 +137,7 @@ Példa: 1 365 136 Ft névértékű, 5,5%-os, negyedéves kuponú papír kuponja 
 
 - Az adatok helyben, a `data\finance.db` fájlban vannak (exe esetén az exe melletti `data` mappában).
 - A szerver csak a helyi gépről (127.0.0.1) érhető el, és más weboldalak kéréseit elutasítja.
+- Az alkalmazásablak (Edge) ideiglenes profilja a `%TEMP%\moneeey-edge-profile` mappában van, gyorsítótár és bővítmények nélkül; indításkor és kilépéskor törlődik. A `data` mappában csak az adatbázis marad.
 - Mentés előtt állítsd le az alkalmazást.
 - Frissítés előtt készíts másolatot.
 
